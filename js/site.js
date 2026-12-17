@@ -1,0 +1,227 @@
+/* M-WAM page behaviour. No dependencies. three.js is only imported when the 3D lab scrolls near. */
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small = matchMedia('(max-width: 700px)');
+  const hasIO = 'IntersectionObserver' in window;
+  /* AV1 copies (*.av1.mp4) are ~40% smaller at the same look; browsers without AV1 decode get the H.264 file. */
+  const av1 = document.createElement('video').canPlayType('video/mp4; codecs="av01.0.05M.08"') === 'probably';
+  const pick = src => (av1 ? src.replace(/\.mp4$/, '.av1.mp4') : src);
+
+  /* ── Hero: poster first, video after the page has loaded ── */
+  const hero = $('.hero');
+  const heroVideo = $('.hero-media video');
+  requestAnimationFrame(() => hero && hero.classList.add('is-ready'));
+  function startHero() {
+    const saveData = navigator.connection && navigator.connection.saveData;
+    if (!heroVideo || reduced || saveData) return;
+    heroVideo.src = pick(small.matches ? heroVideo.dataset.srcMobile : heroVideo.dataset.src);
+    heroVideo.addEventListener('playing', () => heroVideo.classList.add('is-on'), { once: true });
+    heroVideo.play().catch(() => {});
+  }
+  if (document.readyState === 'complete') setTimeout(startHero, 200);
+  else addEventListener('load', () => setTimeout(startHero, 200), { once: true });
+  if (hasIO && heroVideo) new IntersectionObserver(([e]) => {
+    if (!heroVideo.src) return;
+    if (e.isIntersecting) heroVideo.play().catch(() => {}); else heroVideo.pause();
+  }).observe(hero);
+
+  /* ── Scroll: progress line, nav state, hero drift ── */
+  const nav = $('.nav'), progress = $('.progress'), heroMedia = $('.hero-media');
+  let ticking = false;
+  function onScroll() {
+    ticking = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    nav.classList.toggle('is-stuck', y > 24);
+    progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    if (heroMedia && !reduced && y < innerHeight * 1.2 && !matchMedia('(max-width: 900px)').matches) {
+      const k = y / innerHeight;
+      heroMedia.style.transform = 'translateY(calc(-54% + ' + (y * 0.18).toFixed(1) + 'px)) scale(' + (1 + k * 0.06).toFixed(4) + ')';
+      heroMedia.style.opacity = Math.max(0, 1 - k * 1.1).toFixed(3);
+    }
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  /* ── Mobile menu ── */
+  const menuBtn = $('.menu-btn'), links = $('.nav-links');
+  menuBtn.addEventListener('click', () => {
+    const open = links.classList.toggle('is-open');
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.textContent = open ? 'Close' : 'Menu';
+  });
+  links.addEventListener('click', e => {
+    if (e.target.closest('a')) { links.classList.remove('is-open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = 'Menu'; }
+  });
+
+  /* ── Reveal + count-up ── */
+  function countUp(el) {
+    const end = parseFloat(el.dataset.count), decimals = (el.dataset.count.split('.')[1] || '').length;
+    const prefix = el.dataset.prefix || '', t0 = performance.now(), dur = 1300;
+    (function frame(now) {
+      const p = Math.min(1, (now - t0) / dur), eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = prefix + (end * eased).toFixed(decimals);
+      if (p < 1) requestAnimationFrame(frame);
+    })(t0);
+  }
+  if (hasIO && !reduced) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      $$('[data-count]', e.target).forEach(countUp);
+      if (e.target.matches('[data-count]')) countUp(e.target);
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    $$('[data-r]').forEach(el => io.observe(el));
+  } else {
+    $$('[data-r]').forEach(el => el.classList.add('in'));
+  }
+
+  /* ── Active nav link ── */
+  if (hasIO) {
+    const byId = new Map($$('.nav-links a').map(a => [a.getAttribute('href').slice(1), a]));
+    const spy = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      byId.forEach(a => a.classList.remove('is-active'));
+      const a = byId.get(e.target.id); if (a) a.classList.add('is-active');
+    }), { rootMargin: '-45% 0px -50% 0px' });
+    byId.forEach((_, id) => { const s = document.getElementById(id); if (s) spy.observe(s); });
+  }
+
+  /* ── Reel loops: fetched and played only while on screen ── */
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (hasIO && !reduced && !saveData) {
+    const loopIO = new IntersectionObserver(entries => entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) { v.src = pick(v.dataset.src); v.addEventListener('playing', () => v.classList.add('is-on'), { once: true }); }
+        v.play().catch(() => {});
+      } else if (v.src) v.pause();
+    }), { threshold: 0.2 });
+    $$('.loop video').forEach(v => loopIO.observe(v));
+  }
+
+  /* ── Idea scene: scroll position drives --p (pixels → points → trajectories) ── */
+  const idea = $('.idea');
+  function ideaProgress() {
+    if (!idea) return;
+    const r = idea.getBoundingClientRect(), span = r.height - innerHeight;
+    const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span) * 1.3) : 1;
+    idea.style.setProperty('--p', reduced ? 1 : p.toFixed(4));
+  }
+  addEventListener('scroll', () => requestAnimationFrame(ideaProgress), { passive: true });
+  addEventListener('resize', ideaProgress);
+  ideaProgress();
+
+  /* ── Film: one player, two scenes × two densities. Nothing is fetched until play. ── */
+  const SCENES = { sim: { base: 'media/sim-', ar: '16 / 9', mobile: true }, real: { base: 'media/real-', ar: '2 / 1', mobile: false } };
+  $$('.film').forEach(film => {
+    const video = $('video', film), playBtn = $('.film-play', film), stage = $('.film-stage', film);
+    const sceneBtns = $$('[data-scene]', film), modeBtns = $$('[data-film]', film);
+    let scene = 'sim', mode = 'dense', primed = false;
+    const variant = () => { const s = SCENES[scene]; return s.base + mode + (s.mobile && small.matches ? '-mobile' : ''); };
+    function apply(keepTime) {
+      const s = SCENES[scene];
+      const t = keepTime ? video.currentTime : 0, wasPlaying = keepTime && !video.paused && !video.ended;
+      stage.style.setProperty('--ar', s.mobile && small.matches ? '624 / 714' : s.ar);
+      video.poster = variant() + '.webp';
+      video.src = pick(variant() + '.mp4');
+      if (keepTime && (t > 0 || wasPlaying)) {
+        video.addEventListener('loadedmetadata', () => {
+          video.currentTime = Math.min(t, video.duration || t);
+          if (wasPlaying) video.play().catch(() => {});
+        }, { once: true });
+        video.load();
+      }
+      $$('[data-for]', film).forEach(el => { el.hidden = el.dataset.for !== scene; });
+      $$('[data-sparse]', film).forEach(el => { el.hidden = mode !== 'sparse'; });
+    }
+    const prime = () => { if (!primed) { primed = true; apply(false); } };
+    video.controls = false;
+    video.removeAttribute('src'); video.replaceChildren();
+    if (hasIO) {
+      const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); prime(); } }, { rootMargin: '600px 0px' });
+      near.observe(film);
+    } else prime();
+    small.addEventListener('change', () => { if (!primed) return; film.classList.remove('is-playing'); video.controls = false; apply(false); });
+    modeBtns.forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.film === mode) return;
+      mode = b.dataset.film; primed = true;
+      modeBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      apply(true);
+    }));
+    sceneBtns.forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.scene === scene) return;
+      scene = b.dataset.scene; primed = true;
+      sceneBtns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      film.classList.remove('is-playing'); video.controls = false; video.pause();
+      apply(false);
+    }));
+    playBtn.addEventListener('click', () => { prime(); video.controls = true; video.play().catch(() => {}); });
+    video.addEventListener('play', () => film.classList.add('is-playing'));
+    if (hasIO) new IntersectionObserver(([e]) => { if (!e.isIntersecting) video.pause(); }).observe(film);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) $$('.film video').forEach(v => v.pause()); });
+
+  /* ── 3D lab: import three.js and the scene only when it scrolls near ── */
+  const lab = $('#motion-lab');
+  if (lab) {
+    let started = false;
+    const load = () => {
+      if (started) return; started = true;
+      import('../robotwin-lab/view.js').then(m => m.mountLab(lab)).catch(error => {
+        lab.dataset.ready = 'unavailable';
+        const status = $('#lab-status'); status.hidden = false;
+        status.textContent = 'Showing the preview. Reload to retry interactive 3D.';
+        console.warn('3D viewer:', error);
+      });
+    };
+    if (hasIO) {
+      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '500px 0px' });
+      io.observe(lab);
+    } else load();
+  }
+
+  /* ── Result tabs ── */
+  const tabs = $$('[role="tab"]');
+  function select(tab, focus) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', e => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
+    });
+  });
+  if (tabs.length) select(tabs[0]);
+
+  /* ── Figure lightbox ── */
+  const box = $('#lightbox');
+  if (box && box.showModal) {
+    const img = $('img', box), title = $('p', box);
+    $$('[data-zoom]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      img.src = a.dataset.zoom; img.alt = $('img', a).alt; title.textContent = a.dataset.title || '';
+      box.showModal();
+    }));
+    box.addEventListener('click', e => { if (!e.target.closest('.lightbox-bar') || e.target.closest('button')) box.close(); });
+  }
+
+  /* ── Copy BibTeX ── */
+  const copy = $('#copy-bib');
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('#bibtex').textContent); copy.firstChild.textContent = 'Copied'; }
+      catch { copy.firstChild.textContent = 'Press Ctrl/Cmd+C'; }
+      setTimeout(() => { copy.firstChild.textContent = 'Copy BibTeX'; }, 1800);
+    });
+  }
+})();

@@ -1,0 +1,101 @@
+/* WURO design tokens · v1
+ * Shared by the WURO org site and every project page.
+ * Usage: <link rel="stylesheet" href="wuro-tokens.css"> then build with var(--wuro-*).
+ * Fonts: Geist + Geist Mono (SIL OFL 1.1). Self-host the variable woff2 files and
+ * declare them with font-display: swap (see the @font-face block at the bottom).
+ */
+:root {
+  /* ── Surfaces: the dark stage ─────────────────────────────── */
+  --wuro-ink: #0a0e11;        /* page background */
+  --wuro-carbon: #171e22;     /* logo background, panels */
+  --wuro-graphite: #212a30;   /* raised panels, hover */
+  --wuro-line: #2c373e;       /* hairlines, borders */
+  --wuro-line-soft: #1d262b;  /* grid lines, quiet dividers */
+
+  /* ── Text ─────────────────────────────────────────────────── */
+  --wuro-bone: #f2f1eb;       /* primary text, logo wordmark */
+  --wuro-mist: #b9c4c5;       /* secondary text */
+  --wuro-fog: #8a979c;        /* captions, labels (AA on ink) */
+  --wuro-plate: #f6f6f2;      /* light plate behind paper figures */
+
+  /* ── Signal: the trajectory ───────────────────────────────── */
+  --wuro-cyan: #72cfe0;       /* origin: what the robot sees now */
+  --wuro-amber: #efb260;      /* target: where things go */
+  --wuro-trace: #ff90c5;      /* executed / ground truth. Data only. */
+  --wuro-arc: linear-gradient(90deg, #72cfe0 0%, #b0c0a0 50%, #efb260 100%);
+
+  /* ── Research directions ──────────────────────────────────── */
+  --wuro-world: #72cfe0;
+  --wuro-action: #efb260;
+  --wuro-reason: #a99cf5;
+  --wuro-sense: #8fd6a4;
+
+  /* ── Type ─────────────────────────────────────────────────── */
+  --wuro-font-sans: "Geist", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --wuro-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --wuro-text-display: clamp(2.75rem, 7.4vw, 7rem);    /* hero line */
+  --wuro-text-h1: clamp(2.25rem, 5vw, 4.5rem);         /* section headline */
+  --wuro-text-h2: clamp(1.5rem, 2.6vw, 2.25rem);
+  --wuro-text-stat: clamp(3rem, 7vw, 6.5rem);          /* big numbers */
+  --wuro-text-lead: clamp(1.0625rem, 1.5vw, 1.3125rem);
+  --wuro-text-body: 1rem;
+  --wuro-text-small: 0.875rem;
+  --wuro-text-label: 0.75rem;                          /* mono, uppercase */
+
+  --wuro-weight-display: 600;
+  --wuro-weight-body: 400;
+  --wuro-tracking-display: -0.045em;
+  --wuro-tracking-label: 0.09em;
+  --wuro-leading-display: 0.96;
+  --wuro-leading-body: 1.55;
+
+  /* ── Space and shape ──────────────────────────────────────── */
+  --wuro-space-1: 4px;
+  --wuro-space-2: 8px;
+  --wuro-space-3: 16px;
+  --wuro-space-4: 24px;
+  --wuro-space-5: 40px;
+  --wuro-space-6: 64px;
+  --wuro-space-7: 104px;
+  --wuro-space-section: clamp(72px, 10vw, 144px);
+  --wuro-gutter: clamp(20px, 4vw, 56px);
+  --wuro-max: 1320px;
+  --wuro-radius-s: 6px;
+  --wuro-radius-m: 12px;
+  --wuro-radius-l: 20px;
+  --wuro-radius-pill: 999px;
+
+  /* ── Motion ───────────────────────────────────────────────── */
+  --wuro-ease: cubic-bezier(0.16, 1, 0.3, 1);   /* the only easing */
+  --wuro-dur-fast: 180ms;                        /* hover, press */
+  --wuro-dur: 700ms;                             /* reveal, travel */
+  --wuro-dur-slow: 1400ms;                       /* bars, trajectories */
+  --wuro-travel: 24px;                           /* max reveal distance */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wuro-dur-fast: 0ms;
+    --wuro-dur: 0ms;
+    --wuro-dur-slow: 0ms;
+    --wuro-travel: 0px;
+  }
+}
+
+/* Font faces. Adjust the paths to where the page keeps its fonts.
+@font-face {
+  font-family: "Geist";
+  src: url("../assets/fonts/geist-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../assets/fonts/geist-mono-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+*/
