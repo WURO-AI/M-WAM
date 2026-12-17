@@ -1,0 +1,8 @@
+{
+  "gdino": "data/weights/grounding-dino-base",
+  "sam2_ckpt": "data/weights/sam2/sam2.1_hiera_large.pt",
+  "sam2_cfg": "configs/sam2.1/sam2.1_hiera_l.yaml",
+  "prompts": ["object.", "robot arm."],
+  "box_threshold": 0.2,
+  "text_threshold": 0.2
+}

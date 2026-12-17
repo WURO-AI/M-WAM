@@ -1,0 +1,18 @@
+# M-WAM policy for RoboTwin 2.0's script/eval_policy.py (link this directory as <RoboTwin>/policy/mwam_policy).
+policy_name: mwam_policy
+task_name: null
+task_config: null
+ckpt_setting: null
+seed: 0
+instruction_type: unseen
+skip_get_obs: true   # the policy renders its own inputs (RGB, depth, camera poses); see mwam.eval.robotwin_eval
+
+# M-WAM arguments
+ckpt: null              # <run>/ema/<tag>
+normalization: null     # robotwin_normalization.json
+gemma: null             # Gemma-2-2B-IT directory
+seg: null               # segmentation tracker config (json); null = no segmentation input
+replan_steps: 8
+denoise_steps: 5
+shift: 5.0
+fp32: false

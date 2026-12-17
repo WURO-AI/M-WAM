@@ -1,0 +1,12 @@
+M-WAM: Motion-Centric World Action Model
+Copyright 2026 The M-WAM Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Model weights and data used with this code are not covered by this license:
+- PixelDiT-T2I weights (nvidia/PixelDiT-1300M-1024px) are distributed by NVIDIA under the
+  NVIDIA Source Code License-NC (NSCLv1); models fine-tuned from them are bound by its
+  non-commercial terms.
+- Gemma-2 weights are subject to the Gemma Terms of Use.
+- Grounding DINO and SAM 2 weights, LIBERO, LIBERO-Plus and the Describable Textures Dataset
+  are used under their own licenses and are not redistributed here.
