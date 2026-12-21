@@ -4,8 +4,10 @@
 
 **ICLR 2027**
 
-Guangyang Wu, Dingyi Zhao, Xiaohong Liu, Xiufeng Song, Qi Li, Qiuhong Shen, Guangzhao Li,
-Yueming Lyu, Guangtao Zhai, Xinchao Wang
+Guangyang Wu<sup>1,2</sup>, Dingyi Zhao<sup>1</sup>, Xiaohong Liu<sup>1,4</sup>, Xiufeng Song<sup>1</sup>, Qi Li<sup>2</sup>, Qiuhong Shen<sup>2</sup>, Guangzhao Li<sup>1</sup>,
+Yueming Lyu<sup>3</sup>, Guangtao Zhai<sup>1</sup>, Xinchao Wang<sup>2</sup>
+
+<sup>1</sup>Shanghai Jiao Tong University &nbsp; <sup>2</sup>National University of Singapore &nbsp; <sup>3</sup>A*STAR &nbsp; <sup>4</sup>Shanghai Innovation Institute
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.37674-b31b1b.svg)](https://arxiv.org/abs/2611.37674)
 [![🤗 Model](https://img.shields.io/badge/%F0%9F%A4%97-Model-yellow.svg)](https://huggingface.co/WURO-AI/M-WAM)
