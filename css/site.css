@@ -52,6 +52,8 @@ h1, h2, h3, p, figure, pre { margin: 0; }
 .nav-in { display: flex; align-items: center; gap: 28px; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.035em; font-size: 19px; }
 .brand svg { width: 30px; height: 22px; }
+.brand a { display: flex; align-items: center; gap: 10px; border-radius: 6px; transition: opacity var(--wuro-dur-fast); }
+.brand a:hover { opacity: .78; }
 .brand b { font-weight: 700; }
 .brand span { color: var(--wuro-fog); font-weight: 400; letter-spacing: 0; }
 .brand em { font-style: normal; font-weight: 600; letter-spacing: -0.02em; }
@@ -341,7 +343,7 @@ details.more p + p { margin-top: 10px; }
 .dirs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--wuro-line); }
 .dirs li { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--wuro-line); color: var(--wuro-fog); display: grid; gap: 4px; align-content: start; }
 .dirs li b { display: flex; align-items: center; gap: 10px; color: var(--wuro-mist); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
-.dirs li b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .45; }
+.dirs li b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .85; }
 .dirs li span { font-size: 14px; }
 .dirs li.on b { color: var(--wuro-bone); }
 .dirs li.on b::before { opacity: 1; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
@@ -434,6 +436,10 @@ body { overflow-x: clip; }
 .hero-foot .hero-actions { margin-top: 0; }
 .hero-foot .authors { margin-top: 0; max-width: 560px; font-size: 13.5px; gap: 2px 14px; color: var(--wuro-fog); }
 .hero-foot .authors li:first-child { color: var(--wuro-mist); }
+.byline { display: grid; gap: 8px; max-width: 720px; }
+.authors sup, .affils sup { font-size: .68em; line-height: 0; margin-left: 1px; color: var(--wuro-fog); }
+.affils { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--wuro-fog); }
+.affils sup { margin: 0 2px 0 0; }
 
 /* Reel: two motion loops, edge to edge */
 .reel { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--wuro-line-soft); border-block: 1px solid var(--wuro-line-soft); }
@@ -544,4 +550,25 @@ body { overflow-x: clip; }
   .bars-duo { grid-template-columns: 1fr; }
   .hl p b { font-size: 15.5px; }
   .hl p { font-size: 13.5px; }
+}
+
+/* ── Tasks: a strip of clips that runs by itself (hover pauses it) ── */
+.strip { padding-bottom: clamp(48px, 7vw, 96px); }
+.marquee { margin-top: clamp(28px, 4vw, 48px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; touch-action: pan-x pan-y; overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee::-webkit-scrollbar { display: none; }
+.marquee.is-dragging { cursor: grabbing; user-select: none; }
+.marquee.is-dragging .mq-tile { pointer-events: none; }
+.mq-track { display: flex; gap: 14px; width: max-content; padding-inline: 0; }
+.mq-tile { position: relative; flex: none; width: clamp(280px, 31vw, 480px); aspect-ratio: 16 / 10; margin: 0; border-radius: var(--wuro-radius-m); overflow: hidden; background: #0d1317; border: 1px solid var(--wuro-line); }
+.mq-tile img, .mq-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mq-tile video { opacity: 0; transition: opacity 500ms linear; }
+.mq-tile video.is-on { opacity: 1; }
+.mq-tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(10 14 17 / .78) 0%, transparent 38%); pointer-events: none; }
+.mq-tile figcaption { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; display: grid; gap: 3px; }
+.mq-tile figcaption .mono { color: var(--wuro-mist); font-size: 10.5px; }
+.mq-tile figcaption b { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .mq-tile[aria-hidden="true"] { display: none; }
 }

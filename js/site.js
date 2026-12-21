@@ -7,7 +7,7 @@
   const hasIO = 'IntersectionObserver' in window;
   /* AV1 copies (*.av1.mp4) are ~40% smaller at the same look; browsers without AV1 decode get the H.264 file. */
   const av1 = document.createElement('video').canPlayType('video/mp4; codecs="av01.0.05M.08"') === 'probably';
-  const pick = src => (av1 ? src.replace(/\.mp4$/, '.av1.mp4') : src);
+  const pick = src => src;   /* this build ships H.264 only */
 
   /* ── Hero: poster first, video after the page has loaded ── */
   const hero = $('.hero');
@@ -100,6 +100,75 @@
       } else if (v.src) v.pause();
     }), { threshold: 0.2 });
     $$('.loop video').forEach(v => loopIO.observe(v));
+  }
+
+  /* ── Task strip: each clip plays only while it is on screen ── */
+  if (hasIO && !reduced && !(navigator.connection && navigator.connection.saveData)) {
+    const tileIO = new IntersectionObserver(entries => entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) {
+        if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('is-on'), { once: true }); }
+        v.play().catch(() => {});
+      } else if (v.src) v.pause();
+    }), { rootMargin: '0px 25% 0px 25%', threshold: 0 });
+    $$('.mq-tile video').forEach(v => tileIO.observe(v));
+  }
+
+  /* ── Task strip motion: it drifts on its own; a drag, swipe, wheel or key takes over,
+     and the drift comes back after a few quiet seconds. The track holds the clips twice, so the
+     position wraps by half its width without a visible jump. ── */
+  const strip = $('.marquee'), track = strip && $('.mq-track', strip);
+  if (strip && track) {
+    const SPEED = 42, QUIET = 3500;               // px per second; ms of no input before the drift resumes
+    let pos = strip.scrollLeft, last = 0, held = false, hover = false, resumeAt = 0, visible = true;
+    const half = () => track.scrollWidth / 2;
+    const wrap = x => { const h = half(); return h > 0 ? ((x % h) + h) % h : x; };
+    const touch = () => { resumeAt = performance.now() + QUIET; };
+    function tick(now) {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now;
+      if (!reduced && visible && !held && !hover && now > resumeAt) {
+        pos = wrap(pos + SPEED * dt);
+        strip.scrollLeft = pos;
+      } else {
+        pos = strip.scrollLeft;                     // follow whatever the reader did
+        const h = half();                           // keep away from both ends so a swipe never hits a wall
+        if (!reduced && !held && h > 0 && (pos < 2 || pos > h * 1.5)) { pos += pos < 2 ? h : -h; strip.scrollLeft = pos; }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    if (hasIO) new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(strip);
+    strip.addEventListener('mouseenter', () => { hover = true; });
+    strip.addEventListener('mouseleave', () => { hover = false; touch(); });
+    ['wheel', 'touchstart', 'touchmove', 'keydown'].forEach(t => strip.addEventListener(t, touch, { passive: true }));
+    strip.addEventListener('scroll', () => { if (performance.now() < resumeAt || held) touch(); }, { passive: true });
+    // mouse drag (touch already scrolls natively)
+    let x0 = 0, s0 = 0, moved = false;
+    strip.addEventListener('pointerdown', e => {
+      touch();
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      held = true; moved = false; x0 = e.clientX; s0 = strip.scrollLeft;
+      strip.setPointerCapture(e.pointerId);
+    });
+    strip.addEventListener('pointermove', e => {
+      if (!held) return;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 3) { moved = true; strip.classList.add('is-dragging'); }
+      let x = s0 - dx;
+      const h = half();
+      if (x < 0) { x += h; s0 += h; } else if (x > h * 1.5) { x -= h; s0 -= h; }
+      strip.scrollLeft = x;
+    });
+    const release = () => { if (!held) return; held = false; strip.classList.remove('is-dragging'); touch(); };
+    strip.addEventListener('pointerup', release);
+    strip.addEventListener('pointercancel', release);
+    strip.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    strip.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        strip.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * $('.mq-tile', strip).offsetWidth, behavior: reduced ? 'auto' : 'smooth' });
+      }
+    });
   }
 
   /* ── Idea scene: scroll position drives --p (pixels → points → trajectories) ── */
