@@ -14,7 +14,7 @@ Yueming Lyu<sup>3</sup>, Guangtao Zhai<sup>1</sup>, Xinchao Wang<sup>2</sup>
 [![🤗 Data](https://img.shields.io/badge/%F0%9F%A4%97-Data-orange.svg)](https://huggingface.co/collections/WURO-AI/m-wam)
 [![Project Page](https://img.shields.io/badge/Project-Page-2ea44f.svg)](https://wuro-ai.github.io/M-WAM/)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![WURO](https://img.shields.io/badge/WURO-Homepage-171e22.svg)](https://wuro-ai.github.io/)
+[![WURO · World Understanding & Robotics](https://wuro-ai.github.io/badge/wuro.svg)](https://wuro-ai.github.io/)
 
 </div>
 
