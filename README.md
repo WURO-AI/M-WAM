@@ -21,8 +21,8 @@ Yueming Lyu<sup>3</sup>, Guangtao Zhai<sup>1</sup>, Xinchao Wang<sup>2</sup>
 <h3 align="center">Don't imagine pixels. Imagine 3D motion, and motion only.</h3>
 
 <p align="center">
-  <img src="assets/robotwin_stack_bowls_motion.webp" width="46.1%" alt="Predicted 3D motion in simulation">
-  <img src="assets/real_robot_bag_packing_tracks.webp" width="51.9%" alt="M-WAM 3D motion prediction on a real robot">
+  <img src="assets/robotwin_lift_pot_forecast.webp" width="49%" alt="M-WAM's 3D motion forecast in simulation: lifting a pot with both arms">
+  <img src="assets/real_robot_bag_packing_forecast.webp" width="49%" alt="M-WAM's 3D motion forecast on a real robot: bag packing">
 </p>
 
 ## 📢 News
