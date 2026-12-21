@@ -294,3 +294,44 @@
     });
   }
 })();
+
+/* ── Video in WeChat and other in-app browsers ─────────────────
+   WeChat's browser refuses muted autoplay until its JS bridge is ready, and on Android it
+   opens videos in its own full-screen player unless told otherwise. So: mark every video as
+   inline, and once the bridge is ready (or on the reader's first touch) start the videos that
+   are already loaded and on screen. Elsewhere this does nothing new. */
+(function () {
+  "use strict";
+  var vids = function () { return [].slice.call(document.querySelectorAll("video")); };
+  vids().forEach(function (v) {
+    v.muted = true;
+    v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    v.setAttribute("x5-playsinline", ""); v.setAttribute("x5-video-player-type", "h5-page");
+  });
+  function onScreen(el) {
+    var r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width > 0;
+  }
+  function kick() {
+    vids().forEach(function (v) {
+      if ((v.src || v.currentSrc) && v.paused && onScreen(v) && !v.hasAttribute("controls")) {
+        v.addEventListener("playing", function () { v.classList.add("is-on"); }, { once: true });
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      }
+    });
+  }
+  var wx = /MicroMessenger/i.test(navigator.userAgent);
+  if (wx) {
+    var ready = function () {
+      if (window.WeixinJSBridge && window.WeixinJSBridge.invoke) window.WeixinJSBridge.invoke("getNetworkType", {}, kick); else kick();
+    };
+    if (window.WeixinJSBridge) ready(); else document.addEventListener("WeixinJSBridgeReady", ready, false);
+    var t = 0;
+    window.addEventListener("scroll", function () { clearTimeout(t); t = setTimeout(kick, 120); }, { passive: true });
+    setInterval(kick, 1500);   // clips that slide into view on their own (the task strip) are started too
+  }
+  // any browser that blocked autoplay: the first touch or click starts what is on screen
+  var once = function () { kick(); document.removeEventListener("touchstart", once); document.removeEventListener("click", once); };
+  document.addEventListener("touchstart", once, { passive: true });
+  document.addEventListener("click", once);
+})();
